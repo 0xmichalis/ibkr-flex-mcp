@@ -36,13 +36,18 @@ fields the structured tools read:
   `dateTime`, `settleDateTarget`, `levelOfDetail`, `buySell`, `openCloseIndicator`, `quantity`,
   `tradePrice`, `tradeMoney`, `proceeds`, `ibCommission`, `netCash`, `cost`, `fifoPnlRealized`,
   `exchange`, `notes`.
-- **Cash Report** — `currency`, `levelOfDetail`, `fromDate`, `toDate`, `startingCash`,
-  `endingCash`, `endingSettledCash`.
+- **Cash Report** — `accountId`, `currency`, `levelOfDetail`, `fromDate`, `toDate`,
+  `startingCash`, `endingCash`, `endingSettledCash`, `endingSettledCashSec`.
 - **Account Information** — `accountId`, `name`, `currency`.
 
 `levelOfDetail` is worth keeping: if you ever enable more than one Trades level, it is the only way
 to tell execution rows from aggregates and avoid double counting. Execution rows carry
 `levelOfDetail="EXECUTION"`.
+
+`flex_cash` includes `statement_account_ids` even for statements without cash rows. Match
+each row's `account_id` to this list for multi-account queries. `ending_settled_cash_securities`
+is the settled balance of the securities segment. `ending_settled_cash` is the
+account-wide balance and can also include the commodities segment.
 
 ## Period
 

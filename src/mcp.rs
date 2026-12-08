@@ -94,11 +94,11 @@ impl FlexServer {
     #[tool(
         name = "flex_cash",
         description = "Fetch the configured Flex Query report and return cash balances as \
-                       structured JSON: one row per currency (starting/ending/settled cash) \
-                       plus a BASE_SUMMARY row totalling everything in the base currency, and \
-                       the account row naming that base currency. Read-only; requires the Cash \
-                       Report section (with currency breakout) and ideally Account Information \
-                       enabled on the query.",
+                       structured JSON: statement account IDs and cash rows by account and \
+                       currency, including the securities segment's settled cash when available. \
+                       The BASE_SUMMARY rows contain base-currency totals; the first Account \
+                       Information row names its base currency. Read-only; enable the Cash \
+                       Report section with currency breakout for per-currency rows.",
         annotations(read_only_hint = true)
     )]
     async fn flex_cash(&self) -> Result<CallToolResult, ErrorData> {
