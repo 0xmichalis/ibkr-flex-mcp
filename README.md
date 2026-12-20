@@ -79,4 +79,4 @@ All four are read-only, and each returns only what the Flex query is configured 
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+[MITNC-1.0](LICENSE). Third-party code and notices remain under their original terms.
