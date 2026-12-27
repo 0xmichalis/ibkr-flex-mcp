@@ -57,7 +57,7 @@ pub fn parse_rows<T>(
                 if opens_element {
                     depth += 1;
                 }
-                if e.name().as_ref() == tag.as_bytes() {
+                if e.name().as_ref() == tag {
                     rows.push(row_from(&attrs_of(&e, tag)?));
                 } else {
                     e.attributes()
@@ -82,7 +82,7 @@ pub fn parse_rows<T>(
                 }
                 seen_doctype = true;
             }
-            Event::Text(text) if depth == 0 && text.iter().copied().all(is_whitespace) => {}
+            Event::Text(text) if depth == 0 && text.bytes().all(is_whitespace) => {}
             Event::Text(_) | Event::CData(_) | Event::GeneralRef(_) if depth == 0 => {
                 return Err(FlexError::Parse(format!("{tag} XML: text outside root")));
             }
@@ -100,7 +100,7 @@ fn attrs_of(e: &BytesStart<'_>, tag: &str) -> Result<Attrs, FlexError> {
     let mut attrs = HashMap::new();
     for attr in e.attributes() {
         let attr = attr.map_err(|err| FlexError::Parse(format!("{tag} attribute: {err}")))?;
-        let key = String::from_utf8_lossy(attr.key.as_ref()).into_owned();
+        let key = attr.key.as_ref().to_owned();
         // Flex statements use XML 1.0 attribute value normalization.
         let value = attr
             .normalized_value(quick_xml::XmlVersion::Implicit1_0)
@@ -146,6 +146,7 @@ mod tests {
             "<Root><Trade/></Other>",
             "<Root><Trade/></Root><Root/>",
             "<Root><Trade/></Root>trailing text",
+            "<Root/>\u{00a0}",
             "\n<!-- no root -->\n",
         ] {
             assert_matches!(parse_rows(xml, "Trade", |_| ()), Err(FlexError::Parse(_)));
