@@ -9,7 +9,7 @@ use thiserror::Error;
 
 /// The Flex v3 error code for a statement that is still being generated.
 const IN_PROGRESS_CODE: &str = "1019";
-const CONTROL_ROOT: &[u8] = b"FlexStatementResponse";
+const CONTROL_ROOT: &str = "FlexStatementResponse";
 
 /// Errors surfaced by the Flex client.
 #[derive(Debug, Error, PartialEq, Eq)]
@@ -141,7 +141,7 @@ fn response_root(reader: &mut Reader<&[u8]>) -> Option<ResponseRoot> {
             Event::Start(root) | Event::Empty(root) => {
                 return match root.name().as_ref() {
                     CONTROL_ROOT => Some(ResponseRoot::Control { open }),
-                    b"FlexQueryResponse" => Some(ResponseRoot::Statement),
+                    "FlexQueryResponse" => Some(ResponseRoot::Statement),
                     _ => None,
                 };
             }
@@ -181,24 +181,19 @@ fn parse_control_response(
         .map_err(|err| FlexError::Parse(format!("{endpoint} response: {err}")))
 }
 
-fn valid_pi_target(target: &[u8]) -> bool {
-    let Ok(target) = str::from_utf8(target) else {
-        return false;
-    };
+fn valid_pi_target(target: &str) -> bool {
     // The serializer exposes quick-xml's XML name check without writing any output.
     !target.is_empty()
         && !target.eq_ignore_ascii_case("xml")
         && quick_xml::se::Serializer::with_root(&mut String::new(), Some(target)).is_ok()
 }
 
-fn valid_xml_chars(text: &[u8]) -> bool {
-    str::from_utf8(text).is_ok_and(|text| {
-        text.chars().all(|ch| {
-            matches!(
-                ch,
-                '\t' | '\n' | '\r' | '\u{20}'..='\u{D7FF}' | '\u{E000}'..='\u{FFFD}' | '\u{10000}'..='\u{10FFFF}'
-            )
-        })
+fn valid_xml_chars(text: &str) -> bool {
+    text.chars().all(|ch| {
+        matches!(
+            ch,
+            '\t' | '\n' | '\r' | '\u{20}'..='\u{D7FF}' | '\u{E000}'..='\u{FFFD}' | '\u{10000}'..='\u{10FFFF}'
+        )
     })
 }
 
